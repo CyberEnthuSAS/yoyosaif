@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yoyo Saif barber shop</title>
 <meta name="claude:search" content="A bilingual English and Hindi website for Yoyo Saif Arsh Men's Salon in Rajeev Nagar, Kanpur. Visitors see services, prices, groom wedding packages and photos of the shop, then book in three steps that send the booking on WhatsApp. Bright, friendly white and cream look with colourful service cards and big rounded buttons.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f7f72">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yoyo Saif">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -75,6 +83,24 @@ header nav a span{display:block;font:400 13px Mukta,sans-serif;color:var(--mute)
 .hero .pic .cap{position:absolute;left:12px;bottom:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;padding:6px 14px;border-radius:99px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .pic{aspect-ratio:4/3;order:-1}}
 </style>
+<style>
+.inst{background:var(--teal);color:#fff}
+.inst .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.inst img{width:42px;height:42px;border-radius:12px;flex:none;background:#fff}
+.inst p{margin:0;flex:1;font-size:15px;line-height:1.35}
+.inst p span{font-family:Mukta,sans-serif;opacity:.9}
+.inst .btn{min-height:46px;padding:8px 18px;font-size:15px;background:#fff;color:var(--teal);flex:none}
+.inst .x{background:transparent;border:0;color:#fff;font-size:24px;width:44px;height:44px;cursor:pointer;flex:none}
+</style>
+<div class="inst" id="inst" hidden>
+  <div class="wrap">
+    <img src="icon-192.png" alt="">
+    <p id="instTxt"><b>Get the Yoyo Saif app</b><br><span>ऐप फ़ोन पर रखें, एक टैप में बुकिंग</span></p>
+    <button type="button" class="btn" id="instBtn">Install · इंस्टॉल</button>
+    <button type="button" class="x" id="instX" aria-label="Close">×</button>
+  </div>
+</div>
+
 <div class="hero" id="top">
   <div class="wrap">
     <div>
@@ -550,6 +576,23 @@ $('#waGo').addEventListener('click', ()=> setTimeout(resetForm, 400));
 $('#again').addEventListener('click', ()=> $('#sent').hidden = true);
 
 sync();
+
+// ===== App: install on phone + work offline =====
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let later = false; try{ later = localStorage.getItem('ys_inst_x') === '1'; }catch(e){}
+let promptEv = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if(!standalone && !later){
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); promptEv = e; $('#inst').hidden = false; });
+  if(isIOS){
+    $('#instTxt').innerHTML = '<b>Get the app:</b> tap <b>Share ⬆</b> below, then <b>Add to Home Screen</b><br><span>नीचे शेयर ⬆ दबाएँ, फिर “Add to Home Screen” चुनें</span>';
+    $('#instBtn').hidden = true; $('#inst').hidden = false;
+  }
+}
+$('#instBtn').addEventListener('click', ()=>{ if(!promptEv) return; promptEv.prompt(); promptEv.userChoice.finally(()=>{ promptEv = null; $('#inst').hidden = true; }); });
+$('#instX').addEventListener('click', ()=>{ $('#inst').hidden = true; try{ localStorage.setItem('ys_inst_x','1'); }catch(e){} });
+window.addEventListener('appinstalled', ()=>{ $('#inst').hidden = true; });
 }
 </script>
 </body>
